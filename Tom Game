@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+
+namespace PetShopAvtomatlasdirma
+{
+    public class Program
+    {
+        static void Main(string[] args)
+        {
+            PetShop zooMagaza = new PetShop();
+
+            zooMagaza.Pisikler.Add(new Cat("Tom", 2, "Erkek", 150));
+            zooMagaza.Itler.Add(new Dog("Baron", 4, "Erkek", 350));
+            zooMagaza.Guslar.Add(new Bird("Mavis", 1, "Disi", 50));
+            zooMagaza.Baliqlar.Add(new Fish("Nemo", 1, "Erkek", 15));
+
+            bool proqramAciq = true;
+
+            while (proqramAciq)
+            {
+                Console.WriteLine("\n=== ZOOLOGIYA IDAREETME SISTEMI ===");
+                Console.WriteLine("1. Heyvanlarin Siyahisi");
+                Console.WriteLine("2. Heyvana Yemek Ver");
+                Console.WriteLine("3. Heyvanla Oyna");
+                Console.WriteLine("4. Heyvani Yatirt");
+                Console.WriteLine("5. Magaza Statistikasi");
+                Console.WriteLine("6. Heyvan Sil (Nickname)");
+                Console.WriteLine("7. Sistemden Cixis");
+                Console.Write("Seciminiz (1-7): ");
+
+                string secim = Console.ReadLine();
+                Console.Clear();
+
+                if (secim == "1")
+                {
+                    Console.WriteLine("--- MAGAZADAKI BUTUN CANLILAR ---\n");
+                    var list = zooMagaza.ButunHeyvanlariGetir();
+                    if (list.Count == 0) Console.WriteLine("Magazada heyvan yoxdur.");
+                    else list.ForEach(h => h.EkranCapEt());
+                }
+                else if (secim == "2")
+                {
+                    Console.Write("Yemek yeyecek heyvanin adini yazin: ");
+                    string ad = Console.ReadLine();
+                    var h = zooMagaza.ButunHeyvanlariGetir().Find(x => x.Nickname.ToLower() == ad.ToLower());
+                    if (h != null) h.Eat();
+                    else Console.WriteLine("Bele bir canli tapilmadi.");
+                }
+                else if (secim == "3")
+                {
+                    Console.Write("Oynayacaq heyvanin adini yazin: ");
+                    string ad = Console.ReadLine();
+                    var h = zooMagaza.ButunHeyvanlariGetir().Find(x => x.Nickname.ToLower() == ad.ToLower());
+                    if (h != null) h.Play();
+                    else Console.WriteLine("Bele bir canli tapilmadi.");
+                }
+                else if (secim == "4")
+                {
+                    Console.Write("Yatacaq heyvanin adini yazin: ");
+                    string ad = Console.ReadLine();
+                    var h = zooMagaza.ButunHeyvanlariGetir().Find(x => x.Nickname.ToLower() == ad.ToLower());
+                    if (h != null) h.Sleep();
+                    else Console.WriteLine("Bele bir canli tapilmadi.");
+                }
+                else if (secim == "5")
+                {
+                    int cemYemek = 0;
+                    double cemQiymet = 0;
+                    foreach (var heyvan in zooMagaza.ButunHeyvanlariGetir())
+                    {
+                        cemYemek += heyvan.MealQuantity;
+                        cemQiymet += heyvan.Price;
+                    }
+                    Console.WriteLine("--- MAQAZANIN UMUMI HESABATI ---");
+                    Console.WriteLine($"Yedizdirilen umumi yemek miqdari: {cemYemek}");
+                    Console.WriteLine($"Magazadaki heyvanlarin umumi deyeri: {cemQiymet:F2} AZN");
+                }
+                else if (secim == "6")
+                {
+                    Console.Write("Silmek istediyiniz heyvanin adi: ");
+                    string ad = Console.ReadLine();
+                    if (zooMagaza.RemoveByNickName(ad)) Console.WriteLine($"{ad} ugurla silindi.");
+                    else Console.WriteLine("Bu adda heyvan sistemde yoxdur.");
+                }
+                else if (secim == "7")
+                {
+                    proqramAciq = false;
+                    Console.WriteLine("Sistemden cixilir...");
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Yanlis secim etdiniz! Zəhmət olmasa 1-7 arasi reqem daxil edin.");
+                }
+
+                if (proqramAciq)
+                {
+                    Console.WriteLine("\nMenyuya qayitmaq ucun Enter duymesine basin...");
+                    Console.ReadLine();
+                    Console.Clear();
+                }
+            }
+        }
+    }
+
+    public abstract class BaseHeyvan
+    {
+        public string Nickname { get; set; }
+        public int Age { get; set; }
+        public string Gender { get; set; }
+        public int Energy { get; set; }
+        public double Price { get; set; }
+        public int MealQuantity { get; set; }
+
+        public BaseHeyvan(string nickname, int age, string gender, double price)
+        {
+            Nickname = nickname;
+            Age = age;
+            Gender = gender;
+            Price = price;
+            Energy = 60;
+            MealQuantity = 0;
+        }
+
+        public abstract void Eat();
+        public abstract void Sleep();
+        public abstract void Play();
+
+        public virtual void EkranCapEt()
+        {
+            Console.WriteLine($"[{GetType().Name}] Ad: {Nickname}, Yas: {Age}, Cins: {Gender}, Enerji: {Energy}%, Qiymet: {Price:F2} AZN, Yemek: {MealQuantity}");
+        }
+    }
+
+    public class Cat : BaseHeyvan
+    {
+        public Cat(string n, int a, string g, double p) : base(n, a, g, p) { }
+
+        public override void Eat()
+        {
+            MealQuantity++;
+            Energy += 25;
+            if (Energy > 100) Energy = 100;
+            Price += 20.5;
+            Age += 1;
+            Console.WriteLine($"{Nickname} yemekini yedi. Enerji doldu, olculeri boyudu ve qiymeti artdi.");
+        }
+
+        public override void Sleep()
+        {
+            Energy = 100;
+            Console.WriteLine($"{Nickname} yatdi. Enerji max oldu.");
+        }
+
+        public override void Play()
+        {
+            if (Energy <= 0)
+            {
+                Console.WriteLine($"{Nickname} cox yorgundur ona gorede oynaya bilmir.");
+                Sleep();
+                return;
+            }
+            Energy -= 30;
+            Console.WriteLine($"{Nickname} qacdi oynadi, enerjisi azaldi: {Energy}%");
+            if (Energy <= 0)
+            {
+                Energy = 0;
+                Console.WriteLine($"Tomun enerjisi bitdi {Nickname} indi yatacaq...");
+                Sleep();
+            }
+        }
+    }
+
+    public class Dog : BaseHeyvan
+    {
+        public Dog(string n, int a, string g, double p) : base(n, a, g, p) { }
+        public override void Eat() { MealQuantity++; Energy += 15; Price += 15; Console.WriteLine($"{Nickname} yemek yedi."); }
+        public override void Sleep() { Energy = 100; Console.WriteLine($"{Nickname} kulbesinde yatdi."); }
+        public override void Play() { Energy -= 20; Console.WriteLine($"{Nickname} top arxasinca qacdi."); if (Energy <= 0) { Energy = 0; Sleep(); } }
+    }
+
+    public class Bird : BaseHeyvan
+    {
+        public Bird(string n, int a, string g, double p) : base(n, a, g, p) { }
+        public override void Eat() { MealQuantity++; Energy += 10; Price += 5; Console.WriteLine($"{Nickname} yem yedi."); }
+        public override void Sleep() { Energy = 100; Console.WriteLine($"{Nickname} qefesinde yatdi."); }
+        public override void Play() { Energy -= 15; Console.WriteLine($"{Nickname} qefesde uçdu."); if (Energy <= 0) { Energy = 0; Sleep(); } }
+    }
+
+    public class Fish : BaseHeyvan
+    {
+        public Fish(string n, int a, string g, double p) : base(n, a, g, p) { }
+        public override void Eat() { MealQuantity++; Energy += 5; Price += 2; Console.WriteLine($"{Nickname} yemi yedi"); }
+        public override void Sleep() { Energy = 100; Console.WriteLine($"{Nickname} suyun dibinde yatdi."); }
+        public override void Play() { Energy -= 10; Console.WriteLine($"{Nickname} dairevi uzdu."); if (Energy <= 0) { Energy = 0; Sleep(); } }
+    }
+
+    public class PetShop
+    {
+        public List<Cat> Pisikler { get; set; } = new List<Cat>();
+        public List<Dog> Itler { get; set; } = new List<Dog>();
+        public List<Bird> Guslar { get; set; } = new List<Bird>();
+        public List<Fish> Baliqlar { get; set; } = new List<Fish>();
+
+        public bool RemoveByNickName(string ad)
+        {
+            string balacaAd = ad.ToLower();
+            if (Pisikler.RemoveAll(x => x.Nickname.ToLower() == balacaAd) > 0) return true;
+            if (Itler.RemoveAll(x => x.Nickname.ToLower() == balacaAd) > 0) return true;
+            if (Guslar.RemoveAll(x => x.Nickname.ToLower() == balacaAd) > 0) return true;
+            if (Baliqlar.RemoveAll(x => x.Nickname.ToLower() == balacaAd) > 0) return true;
+            return false;
+        }
+
+        public List<BaseHeyvan> ButunHeyvanlariGetir()
+        {
+            List<BaseHeyvan> siyahilar = new List<BaseHeyvan>();
+            siyahilar.AddRange(Pisikler);
+            siyahilar.AddRange(Itler);
+            siyahilar.AddRange(Guslar);
+            siyahilar.AddRange(Baliqlar);
+            return siyahilar;
+        }
+    }
+}
